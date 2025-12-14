@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <meta name="theme-color" content="#ffd700">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="A&A Perfumería">
+    <title>A&A Perfumería - Móvil Ultra</title>
+    
+    <!-- CSS para datos del cliente -->
+    <link rel="stylesheet" href="css/customer-data.css">
+    
+    <style>
+        /* CSS Crítico Optimizado */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #ffd700;
+            --primary-light: #ffed4e;
+            --secondary: #1e1e1e;
+            --secondary-light: #2d2d2d;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --bg-glass: rgba(255,255,255,0.05);
+            --border-glass: 1px solid rgba(255,255,255,0.1);
+            --border-primary: 1px solid rgba(255,215,0,0.3);
+            --radius-sm: 15px;
+            --radius-md: 20px;
+            --spacing-sm: 1rem;
+            --transition: 0.3s ease;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            border: 3px solid lime; /* Indicador de funcionamiento */
+        }
+        
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: var(--border-primary);
+            padding: var(--spacing-sm);
+            text-align: center;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(45deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            margin-top: 0.5rem;
+        }
+        
+        .nav-back {
+            background: var(--bg-glass);
+            border: var(--border-glass);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+        
+        .cart-button {
+            position: relative;
+            background: var(--bg-glass);
+            border: var(--border-primary);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .cart-icon {
+            width: 24px;
+            height: 24px;
+            filter: brightness(0) invert(1);
+        }
+        
+        .cart-counter {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            border: 2px solid rgba(255,255,255,0.3);
+            opacity: 0;
+            transform: scale(0);
+            transition: all 0.3s ease;
+        }
+        
+        .cart-counter.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* Container y resto de estilos */
+        .container { padding: 0 var(--spacing-sm); max-width: 100%; }
+        .filters { padding: var(--spacing-sm) 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .filters-scroll { display: flex; gap: 0.5rem; padding: 0 var(--spacing-sm); min-width: max-content; }
+        .filter-btn { background: var(--bg-glass); border: var(--border-glass); color: var(--text-secondary); padding: 12px 20px; border-radius: 25px; font-size: 0.9rem; cursor: pointer; transition: var(--transition); white-space: nowrap; min-height: 44px; }
+        .filter-btn.active { background: linear-gradient(45deg, var(--primary), var(--primary-light)); color: var(--secondary); border-color: var(--primary); }
+        .filter-btn:active { transform: scale(0.95); }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; padding: 1rem 0; }
+        .product-card { background: var(--bg-glass); border: var(--border-glass); border-radius: var(--radius-md); padding: var(--spacing-sm); transition: all var(--transition); cursor: pointer; }
+        .product-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .product-image { width: 100%; height: 200px; border-radius: var(--radius-sm); overflow: hidden; margin-bottom: var(--spacing-sm); position: relative; background: var(--bg-glass); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-info { text-align: left; }
+        .product-name { font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem; color: var(--primary); }
+        .product-description { font-size: 0.9rem; opacity: 0.8; margin-bottom: 1rem; line-height: 1.4; }
+        .product-price { font-size: 1rem; font-weight: bold; color: var(--text-primary); margin-bottom: 1rem; }
+        .btn-product-action { background: linear-gradient(45deg, var(--primary), var(--primary-light)); color: var(--secondary); border: none; padding: 12px 20px; border-radius: 20px; font-weight: bold; cursor: pointer; width: 100%; transition: all var(--transition); }
+        .btn-product-action:active { transform: scale(0.95); }
+        .loading { text-align: center; padding: 2rem; color: var(--primary); }
+        .d-none { display: none !important; }
+        .text-center { text-align: center; }
+        
+        /* Estilos para modales */
+        .product-modal, .cart-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .product-modal.active, .cart-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content, .cart-modal-content {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 2rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s ease;
+        }
+        
+        .product-modal.active .modal-content,
+        .cart-modal.active .cart-modal-content {
+            transform: scale(1);
+        }
+        
+        .modal-close, .cart-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 10001;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover, .cart-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotate(90deg);
+        }
+        
+        @media (max-width: 768px) { 
+            .products-grid { grid-template-columns: 1fr; gap: 1rem; } 
+            .header h1 { font-size: 1.5rem; }
+            .modal-content, .cart-modal-content {
+                padding: 1.5rem;
+                max-width: 95%;
+                max-height: 95%;
+            }
+        }
+        @supports (padding: max(0px)) { .header { padding-left: max(var(--spacing-sm), env(safe-area-inset-left)); padding-right: max(var(--spacing-sm), env(safe-area-inset-right)); padding-top: max(var(--spacing-sm), env(safe-area-inset-top)); } }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1>A&A Perfumería</h1>
+        <p>Fragancias inspiradas, creadas con amor</p>
+        
+        <nav class="nav-container">
+            <a href="index.html" class="nav-back">← Inicio</a>
+            <button class="cart-button" onclick="openCartModal()">
+                <img class="cart-icon" id="cartIcon" src="recursos/A&A/Material Grafico/Carrito_de_compras_Vacio.png" alt="Carrito">
+                <div class="cart-counter" id="cartCounter">0</div>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        <!-- Filtros -->
+        <section class="filters">
+            <div class="filters-scroll" id="filtersContainer">
+                <!-- Los filtros se cargarán aquí -->
+            </div>
+        </section>
+
+        <!-- Loading -->
+        <div id="loading" class="loading d-none">Cargando productos...</div>
+
+        <!-- Grid de Productos -->
+        <section id="productsGrid" class="products-grid">
+            <!-- Los productos se cargarán aquí -->
+        </section>
+
+        <!-- Mensaje de No Productos -->
+        <div id="noProductsMessage" class="d-none text-center">
+            <p style="opacity: 0.7;">No se encontraron productos en esta categoría.</p>
+        </div>
+    </main>
+
+    <!-- Scripts - Reutilizando sistemas existentes que funcionaban -->
+    <script src="js/config.js"></script>
+    <script src="js/cart-simple.js"></script>
+    <script src="js/customer-data.js"></script>
+    
+    <script>
+        console.log('🚀 Iniciando A&A Mobile Ultra con JS reutilizados...');
+        
+        // Variables globales
+        let currentProduct = null;
+        let selectedSize = '30ml';
+        let selectedExtras = [];
+        
+        // Clase simplificada que reutiliza sistemas existentes
+        class MobileAAApp {
+            constructor() {
+                this.currentCategory = 'todos';
+                this.isLoading = false;
+                console.log('📱 MobileAAApp constructor ejecutado');
+                this.init();
+            }
+            
+            init() {
+                console.log('🔧 Inicializando MobileAAApp...');
+                
+                try {
+                    this.loadFilters();
+                    this.loadProducts('todos');
+                    
+                    // Cambiar borde a dorado para indicar éxito
+                    document.body.style.borderColor = 'gold';
+                    console.log('✅ MobileAAApp inicializado correctamente');
+                    
+                } catch (error) {
+                    console.error('❌ Error en init:', error);
+                    document.body.style.borderColor = 'red';
+                }
+            }
+            
+            loadFilters() {
+                const container = document.getElementById('filtersContainer');
+                if (!container) return;
+                
+                const filters = [
+                    { key: 'todos', label: 'Todos' },
+                    { key: 'caballero', label: 'Caballero' },
+                    { key: 'dama', label: 'Dama' },
+                    { key: 'unisex', label: 'Unisex' }
+                ];
+                
+                const html = filters.map(filter => `
+                    <button class="filter-btn ${filter.key === 'todos' ? 'active' : ''}" 
+                            onclick="MobileApp.loadProducts('${filter.key}')">
+                        ${filter.label}
+                    </button>
+                `).join('');
+                
+                container.innerHTML = html;
+                console.log('🏷️ Filtros cargados');
+            }
+            
+            loadProducts(category) {
+                if (this.isLoading) return;
+                
+                console.log('📦 Cargando productos para:', category);
+                this.isLoading = true;
+                this.currentCategory = category;
+                
+                // Actualizar filtros activos
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                document.querySelector(`[onclick="MobileApp.loadProducts('${category}')"]`)?.classList.add('active');
+                
+                setTimeout(() => {
+                    try {
+                        // Verificar si PRODUCTOS existe y es un array
+                        if (typeof PRODUCTOS === 'undefined' || !Array.isArray(PRODUCTOS)) {
+                            console.error('❌ PRODUCTOS no está definido o no es un array válido');
+                            this.showError('Error: No se pudieron cargar los productos. Verifica que config.js esté cargado correctamente.');
+                            return;
+                        }
+                        
+                        // Verificar si CONFIG existe
+                        if (typeof CONFIG === 'undefined') {
+                            console.warn('⚠️ CONFIG no está definido, usando valores por defecto');
+                        }
+                        
+                        // Usar PRODUCTOS de config.js con mapeo de categorías
+                        let products;
+                        if (category === 'todos') {
+                            products = PRODUCTOS;
+                        } else {
+                            // Mapear categorías para compatibilidad
+                            const categoryMap = {
+                                'caballero': ['hombre', 'caballero'],
+                                'dama': ['mujer', 'dama'],
+                                'unisex': ['unisex']
+                            };
+                            
+                            const validCategories = categoryMap[category] || [category];
+                            products = PRODUCTOS.filter(p => validCategories.includes(p.categoria));
+                        }
+                        this.renderProducts(products);
+                        console.log(`✅ ${products.length} productos cargados`);
+                    } catch (error) {
+                        console.error('❌ Error cargando productos:', error);
+                        this.showError('Error cargando productos: ' + error.message);
+                    } finally {
+                        this.isLoading = false;
+                    }
+                }, 300);
+            }
+            
+            renderProducts(products) {
+                const grid = document.getElementById('productsGrid');
+                const noProductsMsg = document.getElementById('noProductsMessage');
+                
+                if (!grid) return;
+                
+                if (products.length === 0) {
+                    grid.innerHTML = '';
+                    noProductsMsg?.classList.remove('d-none');
+                    return;
+                }
+                
+                noProductsMsg?.classList.add('d-none');
+                
+                const html = products.map(product => `
+                    <div class="product-card" onclick="MobileApp.openProductModal(${product.id})">
+                        <div class="product-image">
+                            <img src="${product.imagen}" alt="${product.nombre}" 
+                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                            <div class="product-placeholder" style="display: none;">
+                                ${this.getProductEmoji(product.categoria)}
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-name">${product.nombre}</h3>
+                            <p class="product-description">${product.descripcion}</p>
+                            <div class="product-price">${product.precio}</div>
+                            <button class="btn-product-action" 
+                                    onclick="event.stopPropagation(); MobileApp.openProductModal(${product.id})">
+                                Ver detalles
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                grid.innerHTML = html;
+                console.log('🎨 Productos renderizados');
+            }
+            
+            getProductEmoji(categoria) {
+                const emojis = { 
+                    'caballero': '👨', 
+                    'dama': '👩', 
+                    'hombre': '👨',
+                    'mujer': '👩',
+                    'unisex': '💫' 
+                };
+                return emojis[categoria] || '🌟';
+            }
+            
+            showError(mensaje) {
+                console.error('🚨 Error:', mensaje);
+                
+                // Mostrar error en la interfaz
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 50%;
+                    transform: translateX(-50%);
+                    background: rgba(255, 0, 0, 0.9);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 10px;
+                    z-index: 10000;
+                    max-width: 90%;
+                    text-align: center;
+                    font-weight: bold;
+                    box-shadow: 0 4px 20px rgba(255, 0, 0, 0.3);
+                `;
+                errorDiv.textContent = mensaje;
+                
+                document.body.appendChild(errorDiv);
+                
+                // Remover después de 5 segundos
+                setTimeout(() => {
+                    if (errorDiv.parentElement) {
+                        errorDiv.remove();
+                    }
+                }, 5000);
+            }
+            
+            openProductModal(productId) {
+                console.log('🔍 Intentando abrir modal para producto ID:', productId);
+                
+                // Verificar si PRODUCTOS existe
+                if (typeof PRODUCTOS === 'undefined' || !Array.isArray(PRODUCTOS)) {
+                    console.error('❌ PRODUCTOS no está disponible');
+                    this.showError('Error: No se pueden cargar los datos del producto');
+                    return;
+                }
+                
+                const product = PRODUCTOS.find(p => p.id === productId);
+                if (!product) {
+                    console.error('❌ Producto no encontrado:', productId);
+                    this.showError('Producto no encontrado');
+                    return;
+                }
+                
+                currentProduct = product;
+                console.log('🔍 Abriendo modal para:', product.nombre);
+                
+                // Intentar usar el sistema existente de cart-simple.js
+                try {
+                    if (typeof window.openProductModal === 'function') {
+                        console.log('✅ Usando openProductModal de cart-simple.js');
+                        window.openProductModal(product.nombre);
+                    } else {
+                        console.log('⚠️ openProductModal no disponible, usando fallback');
+                        this.createSimpleProductModal(product);
+                    }
+                } catch (error) {
+                    console.error('❌ Error abriendo modal:', error);
+                    console.log('🔄 Usando modal simple como fallback');
+                    this.createSimpleProductModal(product);
+                }
+            }
+            
+            createSimpleProductModal(product) {
+                console.log('🔧 Creando modal simple para:', product.nombre);
+                
+                // Remover modal existente si hay uno
+                const existingModal = document.querySelector('.simple-product-modal');
+                if (existingModal) {
+                    existingModal.remove();
+                }
+                
+                // Crear modal simple
+                const modal = document.createElement('div');
+                modal.className = 'product-modal simple-product-modal';
+                modal.innerHTML = `
+                    <div class="modal-content">
+                        <button class="modal-close" onclick="window.closeModal('.simple-product-modal')">&times;</button>
+                        
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <img src="${product.imagen}" alt="${product.nombre}" 
+                                 style="width: 120px; height: 120px; object-fit: cover; border-radius: 15px; margin-bottom: 1rem;"
+                                 onerror="this.style.display='none'">
+                            <h2 style="color: var(--primary); margin-bottom: 0.5rem;">${product.nombre}</h2>
+                            <p style="color: var(--text-secondary); font-style: italic; margin-bottom: 0.5rem;">${product.inspirado || 'Fragancia exclusiva'}</p>
+                            <p style="color: var(--text-primary); margin-bottom: 1rem;">${product.descripcion}</p>
+                            <div style="background: rgba(0, 255, 0, 0.1); color: #00ff88; padding: 0.5rem; border-radius: 10px; margin-bottom: 1rem;">
+                                <span style="display: inline-block; width: 8px; height: 8px; background: #00ff88; border-radius: 50%; margin-right: 0.5rem;"></span>
+                                Disponible - Entrega inmediata
+                            </div>
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <h3 style="color: var(--primary); margin-bottom: 1rem;">Precio: ${product.precio}</h3>
+                                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+                                    Tamaños disponibles: 10ml ($90), 30ml ($160), 60ml ($220), 100ml ($285)
+                                </p>
+                                <div id="addressInfo" style="background: rgba(255, 215, 0, 0.1); border: 1px solid rgba(255, 215, 0, 0.3); border-radius: 8px; padding: 0.8rem; font-size: 0.85rem;">
+                                    <div style="color: var(--primary); font-weight: bold; margin-bottom: 0.3rem;">📍 Información de Entrega:</div>
+                                    <div style="color: var(--text-secondary);" id="savedAddressDisplay">
+                                        Se solicitarán tus datos de entrega al procesar el pedido
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                                <button onclick="window.requestProductOrder(currentProduct)" 
+                                        style="background: linear-gradient(45deg, var(--primary), var(--primary-light)); 
+                                               color: var(--secondary); border: none; padding: 12px 24px; 
+                                               border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                               transition: all 0.3s ease;">
+                                    Pedir por WhatsApp
+                                </button>
+                                <button onclick="window.clearCustomerData()" 
+                                        style="background: rgba(255, 165, 0, 0.2); color: #ffa500; 
+                                               border: 1px solid rgba(255, 165, 0, 0.3); padding: 12px 24px; 
+                                               border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                               transition: all 0.3s ease;">
+                                    Cambiar Dirección
+                                </button>
+                                <button onclick="window.closeModal('.simple-product-modal')" 
+                                        style="background: rgba(255,255,255,0.05); color: white; 
+                                               border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; 
+                                               border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                               transition: all 0.3s ease;">
+                                    Cerrar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                document.body.style.overflow = 'hidden';
+                
+                // Mostrar información de dirección guardada si existe
+                setTimeout(() => {
+                    this.updateAddressDisplay();
+                }, 50);
+                
+                // Mostrar con animación
+                setTimeout(() => {
+                    modal.classList.add('active');
+                }, 10);
+                
+                console.log('✅ Modal simple creado y mostrado');
+            }
+            
+            requestProductOrder(product) {
+                console.log('📞 Solicitando pedido para:', product.nombre);
+                
+                // Cerrar modal si está abierto
+                const modal = document.querySelector('.simple-product-modal');
+                if (modal) {
+                    modal.remove();
+                    document.body.style.overflow = 'auto';
+                }
+                
+                // Verificar si customerDataManager existe
+                if (typeof customerDataManager === 'undefined') {
+                    console.warn('⚠️ customerDataManager no está disponible, usando método directo');
+                    this.directWhatsAppOrder(product);
+                    return;
+                }
+                
+                // Mostrar selector de direcciones múltiples
+                this.showAddressSelector(product);
+            }
+            
+            directWhatsAppOrder(product) {
+                console.log('📱 Enviando pedido directo a WhatsApp');
+                
+                let mensaje = `🛒 *Consulta de Producto*\n\n`;
+                mensaje += `📦 Producto: ${product.nombre}\n`;
+                mensaje += `✨ Inspirado en: ${product.inspirado || 'Fragancia exclusiva'}\n`;
+                mensaje += `📝 Descripción: ${product.descripcion}\n`;
+                mensaje += `💰 Precio: ${product.precio}\n\n`;
+                mensaje += `Hola! Me interesa este perfume. ¿Podrías darme más información sobre tamaños disponibles, precios y opciones de entrega?\n\n`;
+                mensaje += `¡Gracias!`;
+                
+                const whatsappNumber = (CONFIG && CONFIG.whatsapp && CONFIG.whatsapp.numero) || '2721224946';
+                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(mensaje)}`;
+                window.open(whatsappUrl, '_blank');
+                
+                console.log('✅ Consulta directa enviada a WhatsApp');
+            }
+            
+            updateAddressDisplay() {
+                const addressDisplay = document.getElementById('savedAddressDisplay');
+                if (!addressDisplay) return;
+                
+                // Mostrar información de direcciones múltiples
+                const addresses = this.getSavedAddresses();
+                if (addresses.length > 0) {
+                    addressDisplay.innerHTML = `
+                        <div style="color: #00ff88; margin-bottom: 0.3rem;">✅ ${addresses.length} dirección${addresses.length > 1 ? 'es' : ''} guardada${addresses.length > 1 ? 's' : ''}:</div>
+                        <div style="color: var(--text-primary); font-size: 0.9rem;">
+                            ${addresses.map((addr, i) => `📍 ${i + 1}. ${addr.nombreCompleto} - ${addr.municipio}, ${addr.estado}`).join('<br>')}
+                        </div>
+                        <div style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 0.3rem;">
+                            Podrás seleccionar cuál usar al hacer el pedido
+                        </div>
+                    `;
+                } else {
+                    addressDisplay.innerHTML = `
+                        <div style="color: var(--text-secondary);">
+                            Se solicitarán tus datos de entrega al procesar el pedido
+                        </div>
+                    `;
+                }
+            }
+            
+            // ===== SISTEMA DE MÚLTIPLES DIRECCIONES =====
+            
+            getSavedAddresses() {
+                try {
+                    const addresses = localStorage.getItem('aa_customer_addresses');
+                    return addresses ? JSON.parse(addresses) : [];
+                } catch (error) {
+                    console.error('Error cargando direcciones:', error);
+                    return [];
+                }
+            }
+            
+            showAddressSelector(product) {
+                console.log('🏠 Mostrando selector de direcciones para:', product.nombre);
+                
+                // Obtener direcciones guardadas
+                const savedAddresses = this.getSavedAddresses();
+                
+                // Crear modal de selección de direcciones
+                const modal = document.createElement('div');
+                modal.className = 'product-modal address-selector-modal';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 500px;">
+                        <button class="modal-close" onclick="window.closeModal('.address-selector-modal')">&times;</button>
+                        
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <h2 style="color: var(--primary); margin-bottom: 1rem;">📍 Seleccionar Dirección de Entrega</h2>
+                            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                                Para: <strong style="color: var(--primary);">${product.nombre}</strong>
+                            </p>
+                        </div>
+                        
+                        <div id="addressesList" style="margin-bottom: 2rem;">
+                            ${this.renderAddressesList(savedAddresses)}
+                        </div>
+                        
+                        <div style="text-align: center;">
+                            <button onclick="MobileApp.addNewAddress('${product.id}')" 
+                                    style="background: linear-gradient(45deg, #00ff88, #00cc6a); 
+                                           color: #000; border: none; padding: 12px 24px; 
+                                           border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                           transition: all 0.3s ease; margin: 5px;">
+                                ➕ Agregar Nueva Dirección
+                            </button>
+                            <button onclick="window.closeModal('.address-selector-modal')" 
+                                    style="background: rgba(255,255,255,0.05); color: white; 
+                                           border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; 
+                                           border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                           transition: all 0.3s ease; margin: 5px;">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                document.body.style.overflow = 'hidden';
+                
+                // Mostrar con animación
+                setTimeout(() => {
+                    modal.classList.add('active');
+                }, 10);
+                
+                console.log('✅ Selector de direcciones mostrado');
+            }
+            
+            renderAddressesList(addresses) {
+                if (addresses.length === 0) {
+                    return `
+                        <div style="text-align: center; padding: 2rem; color: var(--text-secondary);">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                            <h3 style="color: var(--primary); margin-bottom: 0.5rem;">No hay direcciones guardadas</h3>
+                            <p>Agrega tu primera dirección para empezar</p>
+                        </div>
+                    `;
+                }
+                
+                return addresses.map((address, index) => `
+                    <div class="address-card" style="background: rgba(255,255,255,0.05); 
+                         border: 2px solid rgba(255,255,255,0.1); border-radius: 15px; 
+                         padding: 1.5rem; margin-bottom: 1rem; cursor: pointer; 
+                         transition: all 0.3s ease;"
+                         onclick="MobileApp.selectAddress(${index})"
+                         onmouseover="this.style.borderColor='var(--primary)'"
+                         onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
+                        
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                            <h4 style="color: var(--primary); margin: 0;">
+                                📍 Dirección ${index + 1}
+                            </h4>
+                            <div>
+                                <button onclick="event.stopPropagation(); MobileApp.editAddress(${index})" 
+                                        style="background: rgba(255, 165, 0, 0.2); color: #ffa500; 
+                                               border: 1px solid rgba(255, 165, 0, 0.3); padding: 5px 10px; 
+                                               border-radius: 15px; font-size: 0.8rem; cursor: pointer; margin-right: 5px;">
+                                    ✏️ Editar
+                                </button>
+                                <button onclick="event.stopPropagation(); MobileApp.deleteAddressConfirm(${index})" 
+                                        style="background: rgba(255, 0, 0, 0.2); color: #ff4757; 
+                                               border: 1px solid rgba(255, 0, 0, 0.3); padding: 5px 10px; 
+                                               border-radius: 15px; font-size: 0.8rem; cursor: pointer;">
+                                    🗑️ Eliminar
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="color: var(--text-primary); line-height: 1.5;">
+                            <div><strong>👤 ${address.nombreCompleto}</strong></div>
+                            <div>📱 ${address.telefono}</div>
+                            <div>🏠 ${address.calleAvenida} #${address.numeroCasa}</div>
+                            <div>🏙️ ${address.municipio}, ${address.estado}</div>
+                            <div>📮 CP: ${address.codigoPostal}</div>
+                            ${address.referencia ? `<div>📍 ${address.referencia}</div>` : ''}
+                        </div>
+                        
+                        <div style="margin-top: 1rem; text-align: center;">
+                            <button onclick="event.stopPropagation(); MobileApp.useThisAddress(${index})" 
+                                    style="background: linear-gradient(45deg, var(--primary), var(--primary-light)); 
+                                           color: var(--secondary); border: none; padding: 10px 20px; 
+                                           border-radius: 20px; font-weight: bold; cursor: pointer; 
+                                           transition: all 0.3s ease;">
+                                ✅ Usar Esta Dirección
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            showAddressForm(productId, existingData = null, editIndex = null) {
+                console.log('📝 Mostrando formulario de dirección');
+                
+                const isEditing = existingData !== null;
+                const title = isEditing ? 'Editar Dirección' : 'Nueva Dirección de Entrega';
+                
+                const modal = document.createElement('div');
+                modal.className = 'product-modal address-form-modal';
+                modal.innerHTML = `
+                    <div class="modal-content" style="max-width: 600px; max-height: 90vh; overflow-y: auto;">
+                        <button class="modal-close" onclick="window.closeModal('.address-form-modal')">&times;</button>
+                        
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <h2 style="color: var(--primary); margin-bottom: 1rem;">📝 ${title}</h2>
+                            <p style="color: var(--text-secondary);">
+                                ${isEditing ? 'Modifica los datos que necesites' : 'Completa tus datos de entrega'}
+                            </p>
+                        </div>
+                        
+                        <form id="addressForm" style="text-align: left;">
+                            <div style="margin-bottom: 1.5rem;">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">👤 Información Personal</h4>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                        Nombre Completo *
+                                    </label>
+                                    <input type="text" id="nombreCompleto" name="nombreCompleto" 
+                                           value="${existingData?.nombreCompleto || ''}"
+                                           placeholder="Ej: Juan Pérez García" required
+                                           style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                  border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                  color: var(--text-primary); font-size: 1rem;">
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                        Teléfono *
+                                    </label>
+                                    <input type="tel" id="telefono" name="telefono" 
+                                           value="${existingData?.telefono || ''}"
+                                           placeholder="Ej: 2721234567" required maxlength="10"
+                                           style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                  border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                  color: var(--text-primary); font-size: 1rem;">
+                                </div>
+                            </div>
+                            
+                            <div style="margin-bottom: 1.5rem;">
+                                <h4 style="color: var(--primary); margin-bottom: 1rem;">📍 Dirección de Entrega</h4>
+                                
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                    <div>
+                                        <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                            Estado *
+                                        </label>
+                                        <input type="text" id="estado" name="estado" 
+                                               value="${existingData?.estado || ''}"
+                                               placeholder="Ej: Veracruz" required
+                                               style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                      border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                      color: var(--text-primary); font-size: 1rem;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                            Municipio/Ciudad *
+                                        </label>
+                                        <input type="text" id="municipio" name="municipio" 
+                                               value="${existingData?.municipio || ''}"
+                                               placeholder="Ej: Xalapa" required
+                                               style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                      border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                      color: var(--text-primary); font-size: 1rem;">
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                        Código Postal *
+                                    </label>
+                                    <input type="text" id="codigoPostal" name="codigoPostal" 
+                                           value="${existingData?.codigoPostal || ''}"
+                                           placeholder="Ej: 91000" required maxlength="5"
+                                           style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                  border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                  color: var(--text-primary); font-size: 1rem;">
+                                </div>
+                                
+                                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                                    <div>
+                                        <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                            Calle o Avenida *
+                                        </label>
+                                        <input type="text" id="calleAvenida" name="calleAvenida" 
+                                               value="${existingData?.calleAvenida || ''}"
+                                               placeholder="Ej: Av. Xalapa" required
+                                               style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                      border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                      color: var(--text-primary); font-size: 1rem;">
+                                    </div>
+                                    <div>
+                                        <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                            Número *
+                                        </label>
+                                        <input type="text" id="numeroCasa" name="numeroCasa" 
+                                               value="${existingData?.numeroCasa || ''}"
+                                               placeholder="Ej: 123" required
+                                               style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                      border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                      color: var(--text-primary); font-size: 1rem;">
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-bottom: 1rem;">
+                                    <label style="display: block; color: var(--text-primary); margin-bottom: 0.5rem; font-weight: bold;">
+                                        Referencia Cercana
+                                    </label>
+                                    <input type="text" id="referencia" name="referencia" 
+                                           value="${existingData?.referencia || ''}"
+                                           placeholder="Ej: Frente al parque central, casa azul"
+                                           style="width: 100%; padding: 12px; border: 2px solid rgba(255,255,255,0.1); 
+                                                  border-radius: 10px; background: rgba(255,255,255,0.05); 
+                                                  color: var(--text-primary); font-size: 1rem;">
+                                </div>
+                            </div>
+                            
+                            <div style="text-align: center; margin-top: 2rem;">
+                                <button type="submit" 
+                                        style="background: linear-gradient(45deg, var(--primary), var(--primary-light)); 
+                                               color: var(--secondary); border: none; padding: 12px 24px; 
+                                               border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                               transition: all 0.3s ease; margin: 5px;">
+                                    ${isEditing ? '💾 Guardar Cambios' : '💾 Guardar y Continuar'}
+                                </button>
+                                <button type="button" onclick="MobileApp.showAddressSelector(currentProduct)" 
+                                        style="background: rgba(255,255,255,0.05); color: white; 
+                                               border: 1px solid rgba(255,255,255,0.1); padding: 12px 24px; 
+                                               border-radius: 25px; font-weight: bold; cursor: pointer; 
+                                               transition: all 0.3s ease; margin: 5px;">
+                                    ← Volver a Direcciones
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                
+                document.body.appendChild(modal);
+                document.body.style.overflow = 'hidden';
+                
+                // Configurar evento del formulario
+                const form = modal.querySelector('#addressForm');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleAddressFormSubmit(productId, editIndex);
+                });
+                
+                // Mostrar con animación
+                setTimeout(() => {
+                    modal.classList.add('active');
+                }, 10);
+                
+                console.log('✅ Formulario de dirección mostrado');
+            }
+            
+            handleAddressFormSubmit(productId, editIndex = null) {
+                console.log('💾 Procesando formulario de dirección');
+                
+                // Recopilar datos del formulario
+                const formData = {
+                    nombreCompleto: document.getElementById('nombreCompleto').value.trim(),
+                    telefono: document.getElementById('telefono').value.trim(),
+                    estado: document.getElementById('estado').value.trim(),
+                    municipio: document.getElementById('municipio').value.trim(),
+                    codigoPostal: document.getElementById('codigoPostal').value.trim(),
+                    calleAvenida: document.getElementById('calleAvenida').value.trim(),
+                    numeroCasa: document.getElementById('numeroCasa').value.trim(),
+                    referencia: document.getElementById('referencia').value.trim()
+                };
+                
+                // Validar datos
+                const errors = this.validateAddressData(formData);
+                if (errors.length > 0) {
+                    alert('Por favor corrige los siguientes errores:\n\n' + errors.join('\n'));
+                    return;
+                }
+                
+                // Guardar dirección
+                if (this.saveAddress(formData, editIndex)) {
+                    // Cerrar formulario
+                    window.closeModal('.address-form-modal');
+                    
+                    // Si es nueva dirección, usarla inmediatamente
+                    if (editIndex === null) {
+                        this.processOrderWithAddress(currentProduct, formData);
+                    } else {
+                        // Si es edición, volver al selector
+                        this.showAddressSelector(currentProduct);
+                        this.showNotification('✅ Dirección actualizada correctamente', 'success');
+                    }
+                } else {
+                    alert('Error guardando la dirección. Inténtalo de nuevo.');
+                }
+            }
+            
+            validateAddressData(data) {
+                const errors = [];
+                
+                if (!data.nombreCompleto) errors.push('- Nombre completo es requerido');
+                if (!data.telefono) errors.push('- Teléfono es requerido');
+                else if (!/^\d{10}$/.test(data.telefono)) errors.push('- Teléfono debe tener 10 dígitos');
+                if (!data.estado) errors.push('- Estado es requerido');
+                if (!data.municipio) errors.push('- Municipio es requerido');
+                if (!data.codigoPostal) errors.push('- Código postal es requerido');
+                else if (!/^\d{5}$/.test(data.codigoPostal)) errors.push('- Código postal debe tener 5 dígitos');
+                if (!data.calleAvenida) errors.push('- Calle o avenida es requerida');
+                if (!data.numeroCasa) errors.push('- Número de casa es requerido');
+                
+                return errors;
+            }
+            
+            selectAddress(index) {
+                console.log('📍 Dirección seleccionada:', index);
+                // Resaltar la dirección seleccionada
+                document.querySelectorAll('.address-card').forEach((card, i) => {
+                    if (i === index) {
+                        card.style.borderColor = 'var(--primary)';
+                        card.style.background = 'rgba(255, 215, 0, 0.1)';
+                    } else {
+                        card.style.borderColor = 'rgba(255,255,255,0.1)';
+                        card.style.background = 'rgba(255,255,255,0.05)';
+                    }
+                });
+            }
+            
+            useThisAddress(index) {
+                const addresses = this.getSavedAddresses();
+                if (index >= 0 && index < addresses.length) {
+                    const selectedAddress = addresses[index];
+                    console.log('✅ Usando dirección:', selectedAddress);
+                    
+                    // Cerrar modal de selección
+                    window.closeModal('.address-selector-modal');
+                    
+                    // Procesar pedido con la dirección seleccionada
+                    this.processOrderWithAddress(currentProduct, selectedAddress);
+                }
+            }
+            
+            addNewAddress(productId) {
+                console.log('➕ Agregando nueva dirección');
+                
+                // Cerrar modal de selección
+                window.closeModal('.address-selector-modal');
+                
+                // Mostrar formulario de nueva dirección
+                this.showAddressForm(productId);
+            }
+            
+            editAddress(index) {
+                console.log('✏️ Editando dirección:', index);
+                const addresses = this.getSavedAddresses();
+                if (index >= 0 && index < addresses.length) {
+                    // Cerrar modal de selección
+                    window.closeModal('.address-selector-modal');
+                    
+                    // Mostrar formulario con datos pre-llenados
+                    this.showAddressForm(currentProduct.id, addresses[index], index);
+                }
+            }
+            
+            deleteAddressConfirm(index) {
+                const addresses = this.getSavedAddresses();
+                if (index >= 0 && index < addresses.length) {
+                    const address = addresses[index];
+                    
+                    if (confirm(`¿Estás seguro de que quieres eliminar la dirección de ${address.nombreCompleto}?`)) {
+                        if (this.deleteAddress(index)) {
+                            // Actualizar la lista
+                            const addressesList = document.getElementById('addressesList');
+                            if (addressesList) {
+                                addressesList.innerHTML = this.renderAddressesList(this.getSavedAddresses());
+                            }
+                            
+                            // Mostrar notificación
+                            this.showNotification('🗑️ Dirección eliminada correctamente', 'success');
+                        }
+                    }
+                }
+            }
+            
+            saveAddress(addressData, index = null) {
+                try {
+                    let addresses = this.getSavedAddresses();
+                    
+                    if (index !== null && index < addresses.length) {
+                        // Actualizar dirección existente
+                        addresses[index] = { ...addressData, id: addresses[index].id };
+                    } else {
+                        // Agregar nueva dirección
+                        addressData.id = Date.now();
+                        addresses.push(addressData);
+                    }
+                    
+                    localStorage.setItem('aa_customer_addresses', JSON.stringify(addresses));
+                    console.log('💾 Dirección guardada:', addressData);
+                    return true;
+                } catch (error) {
+                    console.error('Error guardando dirección:', error);
+                    return false;
+                }
+            }
+            
+            deleteAddress(index) {
+                try {
+                    let addresses = this.getSavedAddresses();
+                    if (index >= 0 && index < addresses.length) {
+                        addresses.splice(index, 1);
+                        localStorage.setItem('aa_customer_addresses', JSON.stringify(addresses));
+                        console.log('🗑️ Dirección eliminada');
+                        return true;
+                    }
+                    return false;
+                } catch (error) {
+                    console.error('Error eliminando dirección:', error);
+                    return false;
+                }
+            }
+            
+            processOrderWithAddress(product, addressData) {
+                console.log('📦 Procesando pedido con dirección seleccionada');
+                
+                let mensaje = `🛒 *Pedido de ${product.nombre}*\n\n`;
+                mensaje += `📦 Producto: ${product.nombre}\n`;
+                mensaje += `✨ Inspirado en: ${product.inspirado || 'Fragancia exclusiva'}\n`;
+                mensaje += `📝 Descripción: ${product.descripcion}\n\n`;
+                
+                // Usar precio por defecto si CONFIG no está disponible
+                const precio = (CONFIG && CONFIG.precios && CONFIG.precios.tamaños && CONFIG.precios.tamaños[selectedSize]) || 'Desde $90';
+                mensaje += `💰 Precio: ${precio}\n\n`;
+                
+                // Agregar datos de entrega
+                mensaje += `📍 *Datos de Entrega:*\n`;
+                mensaje += `👤 Nombre: ${addressData.nombreCompleto}\n`;
+                mensaje += `📱 Teléfono: ${addressData.telefono}\n\n`;
+                mensaje += `🏠 Dirección:\n`;
+                mensaje += `${addressData.calleAvenida} #${addressData.numeroCasa}\n`;
+                mensaje += `${addressData.municipio}, ${addressData.estado}\n`;
+                mensaje += `CP: ${addressData.codigoPostal}\n`;
+                if (addressData.referencia) {
+                    mensaje += `📍 Referencia: ${addressData.referencia}\n`;
+                }
+                
+                mensaje += `\n\n📝 Por favor confirma disponibilidad, tamaños disponibles y método de pago.`;
+                
+                const whatsappNumber = (CONFIG && CONFIG.whatsapp && CONFIG.whatsapp.numero) || '2721224946';
+                const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(mensaje)}`;
+                window.open(whatsappUrl, '_blank');
+                
+                this.showNotification('✅ Pedido enviado a WhatsApp con dirección seleccionada', 'success');
+                console.log('✅ Mensaje enviado a WhatsApp con dirección');
+            }
+            
+            showNotification(mensaje, type = 'info') {
+                const notification = document.createElement('div');
+                const colors = {
+                    'success': 'linear-gradient(45deg, #00ff88, #00cc6a)',
+                    'error': 'linear-gradient(45deg, #ff4757, #ff6b7a)',
+                    'warning': 'linear-gradient(45deg, #ffa500, #ff8c00)',
+                    'info': 'linear-gradient(45deg, #3742fa, #5352ed)'
+                };
+                
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 100px;
+                    right: 20px;
+                    background: ${colors[type] || colors.info};
+                    color: ${type === 'warning' ? '#000' : 'white'};
+                    padding: 1rem 1.5rem;
+                    border-radius: 15px;
+                    font-weight: bold;
+                    z-index: 10001;
+                    transform: translateX(100%);
+                    transition: transform 0.3s ease;
+                    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+                    max-width: 300px;
+                `;
+                
+                notification.textContent = mensaje;
+                document.body.appendChild(notification);
+                
+                // Animación de entrada
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 100);
+                
+                // Remover después de 4 segundos
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => notification.remove(), 300);
+                }, 4000);
+            }
+        }
+        
+        // Función para verificar dependencias
+        function checkDependencies() {
+            const missing = [];
+            
+            if (typeof CONFIG === 'undefined') {
+                missing.push('CONFIG (config.js)');
+            }
+            
+            if (typeof PRODUCTOS === 'undefined') {
+                missing.push('PRODUCTOS (config.js)');
+            }
+            
+            if (typeof customerDataManager === 'undefined') {
+                missing.push('customerDataManager (customer-data.js)');
+            }
+            
+            return missing;
+        }
+        
+        // Inicialización con verificación de dependencias
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('📄 DOM cargado, verificando dependencias...');
+            
+            // Esperar un poco para que se carguen los scripts
+            setTimeout(() => {
+                const missingDeps = checkDependencies();
+                
+                if (missingDeps.length > 0) {
+                    console.error('❌ Dependencias faltantes:', missingDeps);
+                    document.body.style.borderColor = 'orange';
+                    
+                    // Mostrar advertencia pero intentar continuar
+                    const warning = document.createElement('div');
+                    warning.style.cssText = `
+                        position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+                        background: rgba(255, 165, 0, 0.9); color: white; padding: 10px 20px;
+                        border-radius: 10px; z-index: 10000; font-size: 0.9rem;
+                    `;
+                    warning.innerHTML = `⚠️ Algunas funciones pueden no estar disponibles: ${missingDeps.join(', ')}`;
+                    document.body.appendChild(warning);
+                    
+                    setTimeout(() => warning.remove(), 5000);
+                }
+                
+                try {
+                    // Inicializar MobileApp
+                    window.MobileApp = new MobileAAApp();
+                    console.log('🌍 MobileApp disponible globalmente');
+                    
+                } catch (error) {
+                    console.error('❌ Error crítico:', error);
+                    document.body.style.borderColor = 'red';
+                    
+                    // Mostrar error en pantalla
+                    document.body.innerHTML = `
+                        <div style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                                    background: rgba(255,0,0,0.9); color: white; padding: 20px; 
+                                    border-radius: 10px; text-align: center; z-index: 10000; max-width: 90%;">
+                            <h3>❌ Error de Inicialización</h3>
+                            <p style="margin: 10px 0;">${error.message}</p>
+                            <p style="font-size: 0.8rem; opacity: 0.8; margin-bottom: 15px;">
+                                Verifica que todos los archivos JS estén cargados correctamente
+                            </p>
+                            <button onclick="location.reload()" style="margin-top: 10px; padding: 10px 20px; 
+                                    background: white; color: red; border: none; border-radius: 5px; cursor: pointer;">
+                                🔄 Recargar Página
+                            </button>
+                        </div>
+                    `;
+                }
+            }, 500); // Esperar 500ms para que se carguen los scripts
+        });
+        
+        // Funciones globales para uso en modales
+        window.requestProductOrder = function(product) {
+            if (window.MobileApp && typeof window.MobileApp.requestProductOrder === 'function') {
+                window.MobileApp.requestProductOrder(product);
+            } else {
+                console.error('❌ MobileApp no está disponible');
+            }
+        };
+        
+        window.closeModal = function(modalSelector = '.product-modal') {
+            const modal = document.querySelector(modalSelector);
+            if (modal) {
+                modal.classList.remove('active');
+                setTimeout(() => {
+                    modal.remove();
+                    document.body.style.overflow = 'auto';
+                }, 300);
+            }
+        };
+        
+        window.clearCustomerData = function() {
+            if (typeof customerDataManager !== 'undefined') {
+                customerDataManager.clearData();
+                console.log('🗑️ Datos del cliente eliminados');
+                
+                // Mostrar notificación
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 100px;
+                    right: 20px;
+                    background: linear-gradient(45deg, #ff6b35, #f7931e);
+                    color: white;
+                    padding: 1rem 1.5rem;
+                    border-radius: 15px;
+                    font-weight: bold;
+                    z-index: 10001;
+                    transform: translateX(100%);
+                    transition: transform 0.3s ease;
+                    box-shadow: 0 8px 25px rgba(255, 107, 53, 0.3);
+                    max-width: 300px;
+                `;
+                notification.textContent = '🗑️ Datos de dirección eliminados. Se pedirán nuevamente en el próximo pedido.';
+                document.body.appendChild(notification);
+                
+                // Animación de entrada
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 100);
+                
+                // Remover después de 4 segundos
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(100%)';
+                    setTimeout(() => notification.remove(), 300);
+                }, 4000);
+                
+            } else {
+                console.warn('⚠️ customerDataManager no está disponible');
+            }
+        };
+        
+        // Manejo de errores globales
+        window.addEventListener('error', (e) => {
+            console.error('❌ Error global:', e.error);
+            document.body.style.borderColor = 'red';
+        });
+        
+        console.log('📱 A&A Mobile Ultra con JS reutilizados cargado correctamente');
+    </script>
+</body>
+</html>
